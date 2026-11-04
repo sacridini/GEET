@@ -4958,6 +4958,7 @@ function co_registration_landsat(landsat_image, sentinel_image) {
 */
 
 // kNDVI (Kernelized NDVI) - Camps-Valls et al., 2021
+// Ported to JavaScript from GEEO (https://github.com/leonsnill/geeo) - geeo/level2/indices.py (kndvi)
 var kndvi = function(image, nir_band, red_band) {
   var ndvi = image.normalizedDifference([nir_band, red_band]);
   var kndvi_img = ee.Image(ndvi.pow(2).tanh()).rename('kNDVI');
@@ -4965,6 +4966,7 @@ var kndvi = function(image, nir_band, red_band) {
 };
 
 // FVC (Fractional Vegetation Cover) - Jimenez-Munoz et al., 2009
+// Ported to JavaScript from GEEO (https://github.com/leonsnill/geeo) - geeo/level2/indices.py (fvc)
 var fvc = function(image, ndvi_band, ndvi_soil, ndvi_veg) {
   var n_soil = ndvi_soil || 0.15;
   var n_veg = ndvi_veg || 0.90;
@@ -4980,6 +4982,7 @@ var fvc = function(image, ndvi_band, ndvi_soil, ndvi_veg) {
 };
 
 // Linear Spectral Unmixing Wrapper
+// Ported to JavaScript from GEEO (https://github.com/leonsnill/geeo) - geeo/level2/indices.py (unmix)
 var unmix = function(image, bands, endmembers, names, sumToOne, nonNegative) {
   var s1 = sumToOne !== undefined ? sumToOne : false;
   var nn = nonNegative !== undefined ? nonNegative : true;
@@ -4988,6 +4991,7 @@ var unmix = function(image, bands, endmembers, names, sumToOne, nonNegative) {
 };
 
 // Spectral-Temporal-Metrics (STM) Reducer
+// Ported to JavaScript from GEEO (https://github.com/leonsnill/geeo) - geeo/level3/stm.py (STM reducers)
 var stm_features = function(collection, reducers) {
   var default_reducers = ee.Reducer.percentile([10, 50, 90])
                            .combine(ee.Reducer.stdDev(), '', true)
@@ -4998,6 +5002,7 @@ var stm_features = function(collection, reducers) {
 };
 
 // Day of Year (DOY) Time Band
+// Ported to JavaScript from GEEO (https://github.com/leonsnill/geeo) - geeo/level4/lsp.py (add_doyband)
 var add_doy = function(image) {
   var doy = image.date().getRelative('day', 'year');
   var doy_band = ee.Image(doy).uint16().rename('DOY');
@@ -5006,6 +5011,7 @@ var add_doy = function(image) {
 };
 
 // Milliseconds Time Band
+// Ported to JavaScript from GEEO (https://github.com/leonsnill/geeo) - geeo/level4/lsp.py (add_milliband)
 var add_millis = function(image) {
   var millis = ee.Image(image.date().millis()).toInt64().rename('MILLIS');
   millis = millis.updateMask(image.select(0).mask());
@@ -5110,6 +5116,7 @@ var build_hls_composite = function(roi, start_date, end_date, band) {
     var median_composite = merged.median();
     return median_composite;
 };
+// Ported to JavaScript from GEEO (https://github.com/leonsnill/geeo) - geeo/level3/interpolation.py (moving_average_outlier)
 var remove_outliers = function(collection, window_days, std_multi, bands) {
   var window_milli = window_days * 24 * 60 * 60 * 1000;
   
@@ -5148,6 +5155,7 @@ var remove_outliers = function(collection, window_days, std_multi, bands) {
   return ee.ImageCollection(joined).map(filterOutliers);
 };
 
+// Ported to JavaScript from GEEO (https://github.com/leonsnill/geeo) - geeo/level3/interpolation.py (tsi_rbf / rbf_weight)
 var tsi_rbf = function(collection, window_days, sigma) {
   var window_milli = window_days * 24 * 60 * 60 * 1000;
   
@@ -5202,6 +5210,7 @@ var tsi_rbf = function(collection, window_days, sigma) {
   return joined.map(rbfInterpolate);
 };
 
+// Ported to JavaScript from GEEO (https://github.com/leonsnill/geeo) - geeo/level4/lsp.py (polar_coords / polar_vector)
 var phenology_metrics = function(collection, band) {
   var addPolarBands = function(img) {
     var doy = img.date().getRelative('day', 'year');
